@@ -1,0 +1,333 @@
+/*
+ * 染魔典助手系列文章用的「仿小程序组件」样式。
+ * 文章 front matter 写 `bct: true` 时由 _includes/metadata-hook.html 引入。
+ * 外观对照小程序 bct-taro 的 Section / Cell / Tag / Notice：iOS 系统色、灰底白卡片。
+ */
+
+.bct {
+  --bct-bg: #f2f2f7;
+  --bct-card: #fff;
+  --bct-text: #000;
+  --bct-text-2: rgba(60, 60, 67, .6);
+  --bct-text-3: rgba(60, 60, 67, .3);
+  --bct-divider: rgba(60, 60, 67, .12);
+  --bct-blue: #007aff;
+  --bct-green: #34c759;
+  --bct-amber: #ff9f0a;
+  --bct-red: #ff3b30;
+  --bct-violet: #af52de;
+  --bct-gray: #8e8e93;
+  --bct-tint: 12%;
+  margin: 1.25rem 0 1.75rem;
+  color: var(--bct-text);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+html[data-mode="dark"] .bct {
+  --bct-bg: #000;
+  --bct-card: #1c1c1e;
+  --bct-text: #fff;
+  --bct-text-2: rgba(235, 235, 245, .6);
+  --bct-text-3: rgba(235, 235, 245, .3);
+  --bct-divider: rgba(84, 84, 88, .55);
+  --bct-blue: #0a84ff;
+  --bct-green: #30d158;
+  --bct-amber: #ff9f0a;
+  --bct-red: #ff453a;
+  --bct-violet: #bf5af2;
+  --bct-tint: 22%;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-mode]) .bct {
+    --bct-bg: #000;
+    --bct-card: #1c1c1e;
+    --bct-text: #fff;
+    --bct-text-2: rgba(235, 235, 245, .6);
+    --bct-text-3: rgba(235, 235, 245, .3);
+    --bct-divider: rgba(84, 84, 88, .55);
+    --bct-blue: #0a84ff;
+    --bct-green: #30d158;
+    --bct-red: #ff453a;
+    --bct-violet: #bf5af2;
+    --bct-tint: 22%;
+  }
+}
+
+.bct * { box-sizing: border-box; }
+.bct a, .bct a:hover { color: inherit; text-decoration: none; border-bottom: none; }
+
+/* 色调：图标底色、标签、提示共用 */
+.bct .t-blue   { --tone: var(--bct-blue); }
+.bct .t-green  { --tone: var(--bct-green); }
+.bct .t-amber  { --tone: var(--bct-amber); }
+.bct .t-red    { --tone: var(--bct-red); }
+.bct .t-violet { --tone: var(--bct-violet); }
+.bct .t-gray   { --tone: var(--bct-gray); }
+
+/* 灰底「屏幕」，宽度接近手机 */
+.bct-screen {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: .9rem;
+  border-radius: 1.4rem;
+  background: var(--bct-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.bct-screen.wide { max-width: none; }
+
+/* 并排的多块屏幕 */
+.bct-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.bct-row > .bct-screen { max-width: none; margin: 0; }
+/* 三步并排的小画面（比如盲抽） */
+.bct-row.three { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; align-items: stretch; }
+.bct-row.three > .bct-screen { padding: .6rem; }
+.bct-row.three .bct-stage { height: 100%; justify-content: center; padding: 1.2rem .6rem; }
+.bct-row.three .bct-token { width: 2.4rem; height: 3.2rem; font-size: 1rem; }
+.bct-row.three .bct-button { font-size: .8rem; padding: .5rem .7rem; white-space: normal; }
+
+/* Section：小标题 + 白卡片 + 脚注 */
+.bct-section { display: flex; flex-direction: column; gap: .45rem; }
+.bct-section-title, .bct-section-foot {
+  padding: 0 .3rem;
+  font-size: .75rem;
+  color: var(--bct-text-2);
+}
+.bct-section-foot { line-height: 1.6; }
+.bct-card { border-radius: 1rem; background: var(--bct-card); overflow: hidden; }
+
+/* Cell：图标 + 标题 / 说明 + 右侧值 + 箭头，行间缩进分隔线 */
+.bct-cell { display: flex; align-items: center; gap: .75rem; padding-left: 1rem; }
+.bct-cell-body {
+  display: flex; align-items: center; gap: .5rem;
+  flex: 1; min-width: 0;
+  padding: .8rem 1rem .8rem 0;
+}
+.bct-cell + .bct-cell .bct-cell-body { border-top: 1px solid var(--bct-divider); }
+.bct-cell-main { display: flex; flex-direction: column; gap: .1rem; flex: 1; min-width: 0; }
+.bct-cell-title { font-size: .95rem; color: var(--bct-text); }
+.bct-cell-desc { font-size: .75rem; line-height: 1.5; color: var(--bct-text-2); }
+.bct-cell-value { flex-shrink: 0; font-size: .85rem; color: var(--bct-text-3); }
+a.bct-cell .bct-cell-body::after, .bct-cell.arrow .bct-cell-body::after {
+  content: "\f054";
+  font-family: "Font Awesome 6 Free"; font-weight: 900;
+  font-size: .7rem; color: var(--bct-text-3); flex-shrink: 0;
+}
+a.bct-cell:hover { background: color-mix(in srgb, var(--bct-gray) 8%, transparent); }
+.bct-cell.dim { opacity: .45; }
+.bct-cell.current { background: color-mix(in srgb, var(--bct-blue) 7%, var(--bct-card)); }
+
+/* 图标块 */
+.bct-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: .55rem;
+  font-size: .9rem;
+  color: var(--tone, var(--bct-gray));
+  background: color-mix(in srgb, var(--tone, var(--bct-gray)) var(--bct-tint), transparent);
+}
+
+/* 首页的两张大卡片 */
+.bct-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.bct-action { padding: .9rem; border-radius: 1rem; background: var(--bct-card); display: flex; flex-direction: column; gap: .2rem; }
+.bct-action .bct-icon { width: 2.4rem; height: 2.4rem; border-radius: .7rem; font-size: 1.05rem; margin-bottom: .45rem; }
+.bct-action-title { font-size: 1rem; font-weight: 600; }
+.bct-action-desc { font-size: .75rem; color: var(--bct-text-2); }
+
+/* Tag：胶囊标签 */
+.bct-tag {
+  display: inline-block; flex-shrink: 0; vertical-align: middle;
+  padding: .1rem .5rem; border-radius: 999px;
+  font-size: .72rem; line-height: 1.5; white-space: nowrap;
+  color: var(--tone, var(--bct-gray));
+  background: color-mix(in srgb, var(--tone, var(--bct-gray)) var(--bct-tint), transparent);
+}
+.bct-tags { display: flex; flex-wrap: wrap; gap: .4rem; padding: .8rem 1rem; }
+
+/* 玩家胶囊：座位号 + 名字 */
+.bct-player {
+  display: inline-flex; align-items: center; gap: .25rem; vertical-align: middle;
+  padding: .05rem .5rem .05rem .1rem; border-radius: 999px;
+  font-size: .78rem; white-space: nowrap;
+  color: var(--bct-blue);
+  background: color-mix(in srgb, var(--bct-blue) var(--bct-tint), transparent);
+}
+.bct-player b {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.15rem; height: 1.15rem; border-radius: 999px;
+  font-size: .68rem; font-weight: 600; color: #fff; background: var(--bct-blue);
+}
+
+/* Notice：提示条 */
+.bct-notice {
+  padding: .55rem .75rem; border-radius: .6rem;
+  font-size: .8rem; line-height: 1.55;
+  color: var(--tone, var(--bct-blue));
+  background: color-mix(in srgb, var(--tone, var(--bct-blue)) var(--bct-tint), var(--bct-card));
+}
+.bct-notice-title { font-weight: 600; margin-bottom: .15rem; }
+
+/* 弹窗 */
+.bct-dialog { border-radius: 1rem; background: var(--bct-card); overflow: hidden; text-align: center; }
+.bct-dialog-body { padding: 1.1rem 1.1rem .9rem; }
+.bct-dialog-title { font-weight: 600; margin-bottom: .3rem; }
+.bct-dialog-text { font-size: .82rem; color: var(--bct-text-2); line-height: 1.55; }
+.bct-dialog-actions { display: flex; border-top: 1px solid var(--bct-divider); }
+.bct-dialog-actions span { flex: 1; padding: .7rem 0; font-size: .95rem; color: var(--bct-blue); }
+.bct-dialog-actions span + span { border-left: 1px solid var(--bct-divider); font-weight: 600; }
+
+/* 「谁要用手机」的勾叉标签 */
+.bct-who { display: flex; gap: .35rem; flex-wrap: wrap; }
+.bct-who .bct-tag::before { font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: .25rem; content: "\f00d"; }
+.bct-who .bct-tag.on::before { content: "\f00c"; }
+.bct-who .bct-tag:not(.on) { --tone: var(--bct-gray); opacity: .7; }
+
+/* 小程序截图：一张或几张并排，窄屏两张一行 */
+.bct-shots {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+  gap: 1.25rem 1rem; margin: 1.5rem 0 1.75rem;
+}
+.bct-shot { margin: 0; width: 230px; max-width: calc(50% - .5rem); text-align: center; }
+.bct-shot img { display: block; width: 100%; height: auto; margin: 0 auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .14)); }
+.bct-shot figcaption { margin-top: .6rem; font-size: .8rem; line-height: 1.5; color: var(--text-muted-color); }
+.bct-shot a, .bct-shot a:hover { border-bottom: none; }
+
+/* 管理后台截图：电脑页面，整宽；dialog 变体窄一些、居中 */
+.bct-desk { margin: 1.25rem auto 1.5rem; text-align: center; }
+.bct-desk img { display: block; width: 100%; height: auto; border: 1px solid rgba(0, 0, 0, .08); border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+.bct-desk.dialog { max-width: 520px; }
+.bct-desk figcaption { margin-top: .6rem; font-size: .8rem; line-height: 1.5; color: var(--text-muted-color); }
+
+/* 弹窗按钮竖排（三个及以上选项时） */
+.bct-dialog-actions.stack { flex-direction: column; }
+.bct-dialog-actions.stack span + span { border-left: none; border-top: 1px solid var(--bct-divider); font-weight: 400; }
+.bct-dialog-actions span.strong { font-weight: 600; }
+.bct-dialog-actions span.muted { color: var(--bct-text-2); }
+.bct-dialog-note { margin-top: .5rem; font-size: .72rem; color: var(--bct-text-3); }
+
+/* 按钮 */
+.bct-buttons { display: flex; gap: .6rem; }
+.bct-button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  padding: .6rem .9rem; border-radius: .75rem;
+  font-size: .9rem; font-weight: 600; white-space: nowrap;
+  color: #fff; background: var(--bct-blue);
+}
+.bct-button.plain { color: var(--bct-blue); background: color-mix(in srgb, var(--bct-blue) var(--bct-tint), var(--bct-card)); }
+.bct-button.gray { color: var(--bct-text); background: color-mix(in srgb, var(--bct-gray) 16%, var(--bct-card)); }
+
+/* 开关 */
+.bct-switch {
+  position: relative; flex-shrink: 0; width: 2.6rem; height: 1.6rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--bct-gray) 30%, transparent);
+}
+.bct-switch::after {
+  content: ""; position: absolute; top: .15rem; left: .15rem;
+  width: 1.3rem; height: 1.3rem; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+}
+.bct-switch.on { background: var(--bct-green); }
+.bct-switch.on::after { left: auto; right: .15rem; }
+
+/* 底部弹层：标题 + 副标题 + 内容 */
+.bct-sheet { border-radius: 1rem; background: var(--bct-card); overflow: hidden; }
+.bct-sheet-head { padding: .85rem 1rem .6rem; border-bottom: 1px solid var(--bct-divider); }
+.bct-sheet-title { font-weight: 600; }
+.bct-sheet-sub { font-size: .75rem; color: var(--bct-text-2); }
+.bct-sheet-body { padding: .8rem 1rem; display: flex; flex-direction: column; gap: .7rem; }
+.bct-field-label { font-size: .75rem; color: var(--bct-text-2); margin-bottom: .3rem; }
+.bct-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* 顶部状态栏 */
+.bct-status {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .6rem .9rem; border-radius: .9rem; background: var(--bct-card);
+  font-size: .85rem;
+}
+.bct-status-main { display: flex; align-items: center; gap: .5rem; }
+.bct-status-link { color: var(--bct-blue); white-space: nowrap; }
+
+/* 回执：刚记下了什么 */
+.bct-receipt {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .45rem .75rem; border-radius: .6rem;
+  font-size: .78rem; color: var(--bct-green);
+  background: color-mix(in srgb, var(--bct-green) var(--bct-tint), var(--bct-card));
+}
+
+/* 大号结果卡 */
+.bct-hero {
+  padding: 1.4rem 1rem; border-radius: 1rem; text-align: center;
+  color: #fff; background: linear-gradient(135deg, var(--bct-blue), color-mix(in srgb, var(--bct-blue) 55%, #5ac8fa));
+}
+.bct-hero.evil { background: linear-gradient(135deg, #c0392b, #ff6b5a); }
+.bct-hero-title { font-size: 1.35rem; font-weight: 700; }
+.bct-hero-sub { font-size: .8rem; opacity: .85; margin-top: .2rem; }
+
+/* 大一点的居中提示（盲抽这类整屏界面） */
+.bct-stage { padding: 1.6rem 1rem; border-radius: 1rem; background: var(--bct-card); text-align: center; display: flex; flex-direction: column; gap: .8rem; align-items: center; }
+.bct-stage-text { font-size: .95rem; font-weight: 600; }
+.bct-stage-sub { font-size: .75rem; color: var(--bct-text-2); }
+.bct-token {
+  width: 4.2rem; height: 5.6rem; border-radius: .6rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; color: var(--bct-text-3);
+  background: color-mix(in srgb, var(--bct-gray) 14%, transparent);
+  border: 1px dashed var(--bct-text-3);
+}
+.bct-stage .bct-button { flex: none; }
+
+@media (max-width: 420px) {
+  .bct-actions { grid-template-columns: 1fr; }
+  .bct-cell-body:has(> .bct-who) { flex-wrap: wrap; }
+  .bct-cell-body:has(> .bct-who) .bct-cell-main { flex-basis: 100%; }
+}
+
+/* ---------- 小程序码卡片（_includes/bct-qr.html），配色跟头图一致：深色底、暗红光、金色小字 ---------- */
+.bct-qr {
+  display: flex; align-items: center; gap: 1.25rem;
+  margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 16px;
+  color: #f4ede4;
+  background:
+    radial-gradient(420px 220px at 100% 50%, rgba(176, 38, 46, .42), transparent 70%),
+    linear-gradient(150deg, #1a1620 0%, #0e0c12 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06) inset, 0 8px 24px rgba(0, 0, 0, .12);
+}
+.bct-qr-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.bct-qr-eyebrow { font-size: .75rem; letter-spacing: .12em; color: #e8c48c; }
+.bct-qr-eyebrow i { margin-right: .2rem; }
+.bct-qr-title { margin-top: .25rem; font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; color: #fff; }
+.bct-qr-desc { margin-top: .25rem; font-size: .85rem; line-height: 1.6; color: rgba(244, 237, 228, .66); }
+.bct-qr-code { display: flex; flex-direction: column; align-items: center; gap: .4rem; flex-shrink: 0; }
+.bct-qr-code img {
+  display: block; width: 84px; height: 84px; padding: 5px; box-sizing: content-box;
+  border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.bct-qr-code span { font-size: .7rem; color: rgba(244, 237, 228, .5); white-space: nowrap; }
+.bct-qr a, .bct-qr a:hover { border-bottom: none; }
+
+/* 结尾那张大一点 */
+.bct-qr.end { margin: 2.5rem 0 1rem; padding: 1.5rem 1.75rem; gap: 1.75rem; }
+.bct-qr.end .bct-qr-title { margin-top: .4rem; font-size: 1.5rem; }
+.bct-qr.end .bct-qr-desc { margin-top: .4rem; font-size: .9rem; }
+.bct-qr.end .bct-qr-code img { width: 120px; height: 120px; padding: 6px; }
+.bct-qr-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.bct-qr-chips span {
+  padding: .15rem .6rem; border-radius: 999px; font-size: .75rem;
+  color: #f4ede4; background: rgba(255, 255, 255, .08); border: 1px solid rgba(232, 196, 140, .25);
+}
+
+@media (max-width: 480px) {
+  .bct-qr { padding: .9rem 1rem; gap: 1rem; }
+  .bct-qr-code img { width: 72px; height: 72px; }
+  .bct-qr.end { flex-direction: column; text-align: center; padding: 1.5rem 1.25rem; }
+  .bct-qr.end .bct-qr-chips { justify-content: center; }
+  .bct-qr.end .bct-qr-code img { width: 140px; height: 140px; }
+}
