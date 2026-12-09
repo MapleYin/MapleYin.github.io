@@ -83,21 +83,19 @@ image:
 <figure class="bct-shot"><img src="/assets/img/bct/day-vote-player.webp" alt="玩家投票"><figcaption>投票：在自己手机上举手</figcaption></figure>
 </div>
 
-说书人这边，每条要发的信息都标着状态，一次发完；推进到白天前如果还有没发的，会先提醒你：
+说书人这边，天黑以后是最忙的时候，所以夜晚做成了一张**夜序清单**：谁要醒、按什么顺序醒都排好了，点开一个角色，选目标、记结果，确定后自动翻到下一位。
 
-<div class="bct-shots">
-<figure class="bct-shot"><img src="/assets/img/bct/night-send-sheet.webp" alt="发送信息"><figcaption>待发送的信息，一次发完</figcaption></figure>
-</div>
-
-### 本地模式：说书人带线下局
-
-不建房间，一台手机记下整局。这是我自己用得最多的模式（魔典和联机是同一套，只是信息要你当面告诉玩家），也是最早那个 iOS 小工具的直系后代。
-
-天黑以后是说书人最忙的时候，所以夜晚做成了一张**夜序清单**：谁要醒、按什么顺序醒都排好了，点开一个角色，选目标、记结果，确定后自动翻到下一位。
+更重要的是，点开的不是一张通用的白纸，而是**为这个角色量身定做的一张表单**：占卜师就是「选两名玩家 + 有没有恶魔」，投毒者就是「选一名玩家下毒」。该选几个人、能选谁、要告诉玩家什么，表单里都已经替你想好了，参考答案也按当前盘面算好。说书人不用再在脑子里翻规则书，照着表单一项项填就行——少记一点，就少错一点。这对第一次带局的新手说书人尤其友好。
 
 <div class="bct-shots">
 <figure class="bct-shot"><img src="/assets/img/bct/night-list.webp" alt="夜序"><figcaption>夜序按剧本排好</figcaption></figure>
-<figure class="bct-shot"><img src="/assets/img/bct/night-step-ft.webp" alt="占卜师"><figcaption>选目标、记结果，参考答案已经算好</figcaption></figure>
+<figure class="bct-shot"><img src="/assets/img/bct/night-step-ft.webp" alt="占卜师"><figcaption>每个角色一张表单，参考答案已经算好</figcaption></figure>
+</div>
+
+要告诉玩家的信息，联机时直接发到他的手机上。每条都标着状态，一次发完；推进到白天前如果还有没发的，会先提醒你：
+
+<div class="bct-shots">
+<figure class="bct-shot"><img src="/assets/img/bct/night-send-sheet.webp" alt="发送信息"><figcaption>待发送的信息，一次发完</figcaption></figure>
 </div>
 
 除了夜晚，一局里的其他环节也各有照应：
@@ -106,12 +104,30 @@ image:
 <div class="bct-screen">
 <div class="bct-card">
 <div class="bct-cell"><span class="bct-icon t-violet"><i class="fas fa-users-gear"></i></span><div class="bct-cell-body"><div class="bct-cell-main"><span class="bct-cell-title">配板</span><span class="bct-cell-desc">顶上一直显示参考配置，多选少选都提醒；男爵这类会改配置的角色也会提示</span></div></div></div>
-<div class="bct-cell"><span class="bct-icon t-amber"><i class="fas fa-shuffle"></i></span><div class="bct-cell-body"><div class="bct-cell-main"><span class="bct-cell-title">线下盲抽</span><span class="bct-cell-desc">手机在桌上传一圈，每人点一下看自己的身份</span></div></div></div>
 <div class="bct-cell"><span class="bct-icon t-red"><i class="fas fa-gavel"></i></span><div class="bct-cell-body"><div class="bct-cell-main"><span class="bct-cell-title">提名与处决</span><span class="bct-cell-desc">点头像记票，谁上了处决台一目了然</span></div></div></div>
-<div class="bct-cell"><span class="bct-icon t-blue"><i class="fas fa-expand"></i></span><div class="bct-cell-body"><div class="bct-cell-main"><span class="bct-cell-title">整屏展示</span><span class="bct-cell-desc">把拼好的信息铺满屏幕，手机转过去给玩家看</span></div></div></div>
 <div class="bct-cell"><span class="bct-icon t-green"><i class="fas fa-tablet-screen-button"></i></span><div class="bct-cell-body"><div class="bct-cell-main"><span class="bct-cell-title">大屏双栏</span><span class="bct-cell-desc">用 iPad 或电脑打开，魔典和操作并排，摆在桌上更顺手</span></div></div></div>
 </div>
 </div>
+</div>
+
+### 本地模式：说书人带线下局
+
+不建房间，一台手机记下整局。这是我自己用得最多的模式，也是最早那个 iOS 小工具的直系后代。魔典和联机是同一套：夜序清单、角色表单、配板、提名处决，上面讲的都一样。
+
+不一样的是，玩家手机上什么都没有，所以「发身份」和「告诉玩家信息」这两件事换了办法。
+
+**发身份：线下盲抽。** 不用再手写纸条、扣 token。手机在桌上传一圈，每个人选一个 token，翻开看自己的身份，看完盖回去交给下一个人；酒鬼翻开看到的是他「以为」的角色。抽完交还说书人，身份直接写进座位。
+
+<div class="bct-shots">
+<figure class="bct-shot"><img src="/assets/img/bct/blind-pick.webp" alt="盲抽选 token"><figcaption>选一个 token，抽走的暗下去</figcaption></figure>
+<figure class="bct-shot"><img src="/assets/img/bct/blind-done.webp" alt="盲抽结束"><figcaption>抽完交还说书人，写入座位</figcaption></figure>
+</div>
+
+**告诉玩家信息：整屏展示。** 夜里叫醒一个人，不用再比手势、指来指去。把要说的拼成一张卡片，点「整屏展示」，手机转过去给他看：大字、深色底，夜里也不刺眼；卡片上不写能力名，旁边的人瞄到也看不出是谁的信息；一次要给好几个人看时，下一张先盖住，拿到对方面前再点开。
+
+<div class="bct-shots">
+<figure class="bct-shot"><img src="/assets/img/bct/local-show.webp" alt="整屏展示"><figcaption>大字卡片，转过去给他看</figcaption></figure>
+<figure class="bct-shot"><img src="/assets/img/bct/local-show-cover.webp" alt="下一张先盖住"><figcaption>下一张先盖住，不怕被顺眼看到</figcaption></figure>
 </div>
 
 ### 线下信息册：给玩家的小本子
