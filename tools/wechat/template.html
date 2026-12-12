@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>公众号版 · {{title}}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<style id="theme">{{css}}</style>
+<style id="wx">
+/* 公众号版补充：被替换掉的元素 */
+.wx-emoji { font-size: 1rem; line-height: 1; }
+.wx-mp { margin: 1.25rem 0; padding: .9rem 1rem; border: 1.5px dashed #f59e0b; border-radius: 10px; background: #fffbeb; color: #92400e; font-size: .9rem; line-height: 1.6; }
+.wx-mp span { color: #b45309; font-size: .8rem; }
+/* 工具页本身（不复制） */
+body.wx-tool { background: #eef0f3; margin: 0; font-family: -apple-system, "PingFang SC", sans-serif; }
+.wx-bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding: .75rem 1rem; background: #111827; color: #fff; font-size: .85rem; }
+.wx-bar button { padding: .45rem .9rem; border: 0; border-radius: 6px; background: #07c160; color: #fff; font-weight: 600; cursor: pointer; }
+.wx-bar button.ghost { background: #374151; }
+.wx-bar .tip { color: #9ca3af; }
+.wx-meta { max-width: 760px; margin: 1rem auto; padding: 1rem 1.25rem; background: #fff; border-radius: 10px; font-size: .85rem; line-height: 1.7; }
+.wx-meta b { display: inline-block; width: 4.5em; color: #6b7280; font-weight: 500; }
+.wx-meta img { height: 90px; margin: .5rem .5rem 0 0; border-radius: 6px; vertical-align: top; }
+.wx-phone { width: 390px; margin: 1rem auto 3rem; padding: 20px 16px; background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+#src { position: absolute; left: -10000px; top: 0; width: 358px; }
+</style>
+</head>
+<body class="wx-tool">
+<div class="wx-bar">
+  <button id="copy">复制正文</button>
+  <button class="ghost" data-copy="title">复制标题</button>
+  <button class="ghost" data-copy="summary">复制摘要</button>
+  <span class="tip" id="status">粘进公众号编辑器正文区。图片地址指向 yinheng.me，粘贴前先把博客推送上线，公众号会自动转存。</span>
+</div>
+<div class="wx-meta">
+  <div><b>标题</b><span id="title">{{title}}</span></div>
+  <div><b>摘要</b><span id="summary">{{summary}}</span></div>
+  <div><b>封面</b>2.35:1 用于头条，1:1 用于次条或分享卡片<br>
+    <img src="{{cover}}-235.jpg" alt=""><img src="{{cover}}-11.jpg" alt=""></div>
+</div>
+<!-- 原样渲染、用来算样式的正文（不可见） -->
+<div id="src"><article><div class="content">{{body}}</div></article></div>
+<!-- 写成行内样式之后的正文：预览、复制都用它 -->
+<div class="wx-phone"><section id="out"></section></div>
+
+<script>
+// 页面写死了 data-mode="light"：Chirpy 和 bct.css 的深色规则都按它判断，系统是深色也按浅色算
+
+// 写进行内样式的属性。宽度只给固定尺寸的小零件写，其余按百分比或自适应，免得在手机上撑破
+const PROPS = [
+  'display', 'color', 'background-color', 'background-image', 'font-size', 'font-weight', 'font-style',
+  'line-height', 'letter-spacing', 'text-align', 'text-decoration-line', 'white-space', 'word-break', 'vertical-align',
+  'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style',
+  'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
+  'flex-direction', 'flex-wrap', 'align-items', 'justify-content', 'row-gap', 'column-gap',
+  'flex-grow', 'flex-shrink', 'flex-basis', 'box-shadow', 'opacity', 'overflow', 'max-width',
+  'position', 'top', 'right', 'bottom', 'left', 'box-sizing',
+];
+const SIZED = '.bct-icon, .bct-token, .bct-switch, .bct-dot, .bct-badge';
+const SKIP = new Set(['normal', 'none', 'auto', 'rgba(0, 0, 0, 0)', 'static', 'visible', 'baseline', 'start', '0px 0px']);
+const KEEP_ZERO = /^(margin|padding)/;
+// grid 在公众号里不稳，统一改成 flex 换行
+const OVERRIDES = [
+  ['.bct-row, .bct-actions', 'display:flex;flex-wrap:wrap;'],
+  ['.bct-row > *', 'flex:1 1 240px;min-width:0;'],
+  ['.bct-row.three > *', 'flex:1 1 150px;min-width:0;'],
+  ['.bct-actions > *', 'flex:1 1 40%;min-width:0;'],
+  ['.bct-shot', 'width:45%;max-width:230px;'],
+  ['.bct-shot img, .bct-desk img', 'width:100%;height:auto;'],
+  ['img', 'max-width:100%;'],
+];
+
+function styleOf(cs, el) {
+  let s = '';
+  for (const p of PROPS) {
+    const v = cs.getPropertyValue(p);
+    if (!v || SKIP.has(v)) continue;
+    if (v === '0px' && !KEEP_ZERO.test(p)) continue;
+    if (p.endsWith('-style') && v === 'none') continue;
+    if (p === 'display' && v === 'inline') continue;
+    if (p === 'position' && v === 'static') continue;
+    s += `${p}:${v};`;
+  }
+  if (el && el.matches && el.matches(SIZED)) s += `width:${cs.width};height:${cs.height};`;
+  return s;
+}
+
+// ::before / ::after 换成真的元素（图标字体的勾叉、箭头、开关的圆点）
+const FA = { '': '✓', '': '✕', '': '›', '': '›', '': 'ℹ️', '': '💡', '': 'ℹ️', '': '⚠️', '': '✅' };
+function pseudo(el, which) {
+  const cs = getComputedStyle(el, which);
+  let c = cs.content;
+  if (!c || c === 'none' || c === 'normal') return null;
+  c = c.replace(/^["']|["']$/g, '');
+  // 图标字体的字符（私用区）：Font Awesome 的勾叉箭头、提示框的图标，换成普通字符
+  if (/^[\uf000-\uf8ff]$/.test(c)) c = FA[c] ?? '';
+  const span = document.createElement('span');
+  span.textContent = c;
+  let s = styleOf(cs);
+  if (cs.position === 'absolute' || c === '') s += `width:${cs.width};height:${cs.height};`;
+  if (!c && cs.display === 'inline') s += 'display:inline-block;';
+  span.setAttribute('style', s.replace(/font-family:[^;]*;/, ''));
+  return span;
+}
+
+// 公众号编辑器会把 div 上的样式吃掉，块元素一律换成 section；它也不认 gap 和 inline-flex
+const BLOCK = new Set(['DIV', 'FIGURE', 'FIGCAPTION', 'ARTICLE', 'ASIDE', 'HEADER', 'FOOTER']);
+function inline(src) {
+  if (src.nodeType !== 1) return src.cloneNode(true);
+  const tag = BLOCK.has(src.tagName) ? 'section' : src.tagName.toLowerCase();
+  const out = document.createElement(tag);
+  for (const { name, value } of src.attributes) if (!['class', 'id', 'style'].includes(name)) out.setAttribute(name, value);
+  const cs = getComputedStyle(src);
+  let style = styleOf(cs, src) + extra(src);
+  // inline-flex → inline-block；gap 记下来，换成子元素的外边距
+  style = style.replace('display:inline-flex;', 'display:inline-block;vertical-align:middle;');
+  const flex = /display:(inline-)?flex/.test(style) || cs.display === 'flex';
+  const colGap = flex && cs.columnGap !== 'normal' ? cs.columnGap : '0px';
+  const rowGap = flex && cs.rowGap !== 'normal' ? cs.rowGap : '0px';
+  style = style.replace(/(row|column)-gap:[^;]*;/g, '');
+  out.setAttribute('style', style);
+  const before = pseudo(src, '::before');
+  if (before) out.appendChild(before);
+  for (const child of src.childNodes) out.appendChild(inline(child));
+  const after = pseudo(src, '::after');
+  if (after) out.appendChild(after);
+  if (colGap !== '0px' || rowGap !== '0px') {
+    const kids = [...out.children];
+    const column = cs.flexDirection.startsWith('column');
+    const wrap = cs.flexWrap !== 'nowrap';
+    kids.forEach((kid, i) => {
+      const last = i === kids.length - 1;
+      let add = '';
+      if (column) { if (!last && rowGap !== '0px') add += `margin-bottom:${rowGap};`; }
+      else {
+        if (!last && colGap !== '0px') add += `margin-right:${colGap};`;
+        if (wrap && rowGap !== '0px') add += `margin-bottom:${rowGap};`;
+      }
+      kid.setAttribute('style', (kid.getAttribute('style') || '') + add);
+    });
+  }
+  return out;
+}
+function extra(el) { return OVERRIDES.filter(([sel]) => el.matches(sel)).map(([, css]) => css).join(''); }
+
+const content = document.querySelector('#src .content');
+const out = document.getElementById('out');
+const base = getComputedStyle(content);
+out.setAttribute('style', `font-size:${base.fontSize};line-height:${base.lineHeight};color:${base.color};word-break:break-word;`);
+for (const child of content.childNodes) out.appendChild(inline(child));
+
+// 复制：图片换成线上地址，按 HTML 放进剪贴板
+async function copyHTML(node) {
+  const clone = node.cloneNode(true);
+  clone.querySelectorAll('img[data-wx]').forEach((img) => { img.src = img.dataset.wx; img.removeAttribute('data-wx'); });
+  const htmlText = clone.outerHTML;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([htmlText], { type: 'text/html' }), 'text/plain': new Blob([node.innerText], { type: 'text/plain' }) })]);
+  } catch {
+    const box = document.createElement('div'); box.innerHTML = htmlText; document.body.appendChild(box);
+    const range = document.createRange(); range.selectNodeContents(box);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); document.execCommand('copy'); sel.removeAllRanges(); box.remove();
+  }
+}
+const status = document.getElementById('status');
+document.getElementById('copy').onclick = async () => { await copyHTML(out); status.textContent = '已复制正文，去公众号编辑器里粘贴'; };
+document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => {
+  await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
+  status.textContent = `已复制${b.textContent.replace('复制', '')}`;
+});
+</script>
+</body>
+</html>

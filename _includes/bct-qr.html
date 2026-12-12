@@ -1,0 +1,22 @@
+{% comment %}
+  染魔典助手的小程序码卡片。文章开头用 include 这个文件（一行小卡片），
+  结尾加 variant="end"（大一点，带一句招呼和三种玩法）；可选 title= / desc= 覆盖文字
+{% endcomment %}
+{% assign qr_end = include.variant == 'end' %}
+<div class="bct-qr{% if qr_end %} end{% endif %}">
+  <div class="bct-qr-text">
+    <span class="bct-qr-eyebrow"><i class="fab fa-weixin"></i> 微信小程序</span>
+    {% if qr_end %}
+      <span class="bct-qr-title">{{ include.title | default: '拿起手机，开一局' }}</span>
+      <span class="bct-qr-desc">{{ include.desc | default: '说书人开房间，大家扫码入座；线下局也能用本地模式和信息册。' }}</span>
+      <span class="bct-qr-chips"><span>联机房间</span><span>本地模式</span><span>线下信息册</span></span>
+    {% else %}
+      <span class="bct-qr-title">{{ include.title | default: '染魔典助手' }}</span>
+      <span class="bct-qr-desc">{{ include.desc | default: '扫码打开，或在微信里搜索「染魔典助手」' }}</span>
+    {% endif %}
+  </div>
+  <div class="bct-qr-code">
+    <img src="/assets/img/bct/qrcode.jpg" alt="染魔典助手小程序码" width="430" height="430">
+    <span>{% if qr_end %}微信扫一扫 · 手机上长按识别{% else %}扫码打开{% endif %}</span>
+  </div>
+</div>
